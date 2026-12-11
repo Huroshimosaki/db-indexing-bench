@@ -1,0 +1,17 @@
+-- shop_1m_shuffled, config=btree_date
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01';
+
+Aggregate  (cost=10837.96..10837.97 rows=1 width=40) (actual time=21.793..21.794 rows=1 loops=1)
+  Buffers: shared hit=9114
+  ->  Bitmap Heap Scan on orders  (cost=894.94..10627.95 rows=42001 width=7) (actual time=3.417..16.822 rows=41036 loops=1)
+        Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Heap Blocks: exact=8999
+        Buffers: shared hit=9114
+        ->  Bitmap Index Scan on orders_date_btree_idx  (cost=0.00..884.43 rows=42001 width=0) (actual time=2.230..2.231 rows=41036 loops=1)
+              Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=115
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.116 ms
+Execution Time: 21.817 ms

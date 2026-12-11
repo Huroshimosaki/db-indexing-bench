@@ -1,0 +1,23 @@
+-- shop_1m_shuffled, config=brin
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Gather Merge  (cost=17437.11..17639.89 rows=1738 width=27) (actual time=22.131..24.438 rows=2056 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=9191
+  ->  Sort  (cost=16437.09..16439.26 rows=869 width=27) (actual time=20.139..20.189 rows=685 loops=3)
+        Sort Key: created_at, id
+        Sort Method: quicksort  Memory: 66kB
+        Buffers: shared hit=9191
+        Worker 0:  Sort Method: quicksort  Memory: 56kB
+        Worker 1:  Sort Method: quicksort  Memory: 66kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..16394.67 rows=869 width=27) (actual time=0.029..19.885 rows=685 loops=3)
+              Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'pending'::text))
+              Rows Removed by Filter: 332648
+              Buffers: shared hit=9103
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.130 ms
+Execution Time: 24.551 ms

@@ -1,0 +1,14 @@
+-- shop_100k_ordered, config=btree_date
+SELECT id, created_at, status, total FROM orders
+WHERE customer_id = 42 ORDER BY created_at DESC, id;
+
+Sort  (cost=2161.17..2161.19 rows=10 width=32) (actual time=5.208..5.210 rows=8 loops=1)
+  Sort Key: created_at DESC, id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=911
+  ->  Seq Scan on orders  (cost=0.00..2161.00 rows=10 width=32) (actual time=0.273..5.150 rows=8 loops=1)
+        Filter: (customer_id = 42)
+        Rows Removed by Filter: 99992
+        Buffers: shared hit=911
+Planning Time: 0.110 ms
+Execution Time: 5.227 ms

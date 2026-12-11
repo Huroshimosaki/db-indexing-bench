@@ -1,0 +1,20 @@
+-- shop_100k_ordered, config=btree_date
+SELECT date_trunc('month', created_at) AS month, count(*) AS orders_cnt, sum(total) AS revenue
+FROM orders
+WHERE created_at >= DATE '2025-12-01' AND created_at < DATE '2026-12-01'
+GROUP BY 1 ORDER BY 1;
+
+GroupAggregate  (cost=6030.27..7278.24 rows=49911 width=48) (actual time=27.031..35.770 rows=12 loops=1)
+  Group Key: (date_trunc('month'::text, created_at))
+  Buffers: shared hit=597
+  ->  Sort  (cost=6030.27..6155.09 rows=49931 width=15) (actual time=26.187..28.632 rows=50171 loops=1)
+        Sort Key: (date_trunc('month'::text, created_at))
+        Sort Method: quicksort  Memory: 3514kB
+        Buffers: shared hit=597
+        ->  Index Scan using orders_date_btree_idx on orders  (cost=0.29..2133.74 rows=49931 width=15) (actual time=0.015..21.475 rows=50171 loops=1)
+              Index Cond: ((created_at >= '2025-12-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=597
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.109 ms
+Execution Time: 35.802 ms

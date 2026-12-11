@@ -1,0 +1,12 @@
+-- shop_100k_shuffled, config=partial
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01';
+
+Aggregate  (cost=2431.17..2431.18 rows=1 width=40) (actual time=3.656..3.657 rows=1 loops=1)
+  Buffers: shared hit=911
+  ->  Seq Scan on orders  (cost=0.00..2411.00 rows=4034 width=7) (actual time=0.005..3.327 rows=4082 loops=1)
+        Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Rows Removed by Filter: 95918
+        Buffers: shared hit=911
+Planning Time: 0.048 ms
+Execution Time: 3.670 ms

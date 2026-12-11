@@ -1,0 +1,15 @@
+-- shop_100k_ordered, config=partial
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'cancelled' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=2665.19..2665.49 rows=121 width=27) (actual time=5.906..5.914 rows=119 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=911
+  ->  Seq Scan on orders  (cost=0.00..2661.00 rows=121 width=27) (actual time=5.546..5.880 rows=119 loops=1)
+        Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'cancelled'::text))
+        Rows Removed by Filter: 99881
+        Buffers: shared hit=911
+Planning Time: 0.075 ms
+Execution Time: 5.934 ms

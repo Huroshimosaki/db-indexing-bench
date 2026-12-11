@@ -1,0 +1,20 @@
+-- shop_1m_shuffled, config=base
+SELECT id, created_at, status, total FROM orders
+WHERE customer_id = 42 ORDER BY created_at DESC, id;
+
+Gather Merge  (cost=15311.42..15312.58 rows=10 width=32) (actual time=19.746..22.825 rows=6 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=9191
+  ->  Sort  (cost=14311.39..14311.40 rows=5 width=32) (actual time=17.800..17.801 rows=2 loops=3)
+        Sort Key: created_at DESC, id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=9191
+        Worker 0:  Sort Method: quicksort  Memory: 25kB
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..14311.33 rows=5 width=32) (actual time=9.423..17.747 rows=2 loops=3)
+              Filter: (customer_id = 42)
+              Rows Removed by Filter: 333331
+              Buffers: shared hit=9103
+Planning Time: 0.097 ms
+Execution Time: 22.851 ms

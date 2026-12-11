@@ -1,0 +1,20 @@
+-- shop_1m_shuffled, config=all
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-23' AND created_at < DATE '2026-11-30';
+
+Finalize Aggregate  (cost=16374.39..16374.40 rows=1 width=40) (actual time=19.291..21.959 rows=1 loops=1)
+  Buffers: shared hit=9103
+  ->  Gather  (cost=16374.16..16374.37 rows=2 width=40) (actual time=19.197..21.949 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=9103
+        ->  Partial Aggregate  (cost=15374.16..15374.17 rows=1 width=40) (actual time=17.235..17.235 rows=1 loops=3)
+              Buffers: shared hit=9103
+              ->  Parallel Seq Scan on orders  (cost=0.00..15353.00 rows=4232 width=7) (actual time=0.014..16.851 rows=3170 loops=3)
+                    Filter: ((created_at >= '2026-11-23'::date) AND (created_at < '2026-11-30'::date))
+                    Rows Removed by Filter: 330163
+                    Buffers: shared hit=9103
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.176 ms
+Execution Time: 21.988 ms

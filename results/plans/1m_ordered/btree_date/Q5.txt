@@ -1,0 +1,13 @@
+-- shop_1m_ordered, config=btree_date
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01';
+
+Aggregate  (cost=1719.03..1719.04 rows=1 width=40) (actual time=12.600..12.601 rows=1 loops=1)
+  Buffers: shared hit=489
+  ->  Index Scan using orders_date_btree_idx on orders  (cost=0.42..1529.11 rows=37984 width=7) (actual time=0.010..6.461 rows=41036 loops=1)
+        Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Buffers: shared hit=489
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.106 ms
+Execution Time: 12.621 ms

@@ -1,0 +1,19 @@
+-- shop_100k_ordered, config=base
+SELECT date_trunc('month', created_at) AS month, count(*) AS orders_cnt, sum(total) AS revenue
+FROM orders
+WHERE created_at >= DATE '2025-12-01' AND created_at < DATE '2026-12-01'
+GROUP BY 1 ORDER BY 1;
+
+GroupAggregate  (cost=6450.61..7703.70 rows=50113 width=48) (actual time=23.020..33.423 rows=12 loops=1)
+  Group Key: (date_trunc('month'::text, created_at))
+  Buffers: shared hit=911
+  ->  Sort  (cost=6450.61..6575.96 rows=50139 width=15) (actual time=22.058..25.073 rows=50171 loops=1)
+        Sort Key: (date_trunc('month'::text, created_at))
+        Sort Method: quicksort  Memory: 3514kB
+        Buffers: shared hit=911
+        ->  Seq Scan on orders  (cost=0.00..2536.35 rows=50139 width=15) (actual time=3.492..15.535 rows=50171 loops=1)
+              Filter: ((created_at >= '2025-12-01'::date) AND (created_at < '2026-12-01'::date))
+              Rows Removed by Filter: 49829
+              Buffers: shared hit=911
+Planning Time: 0.104 ms
+Execution Time: 33.456 ms

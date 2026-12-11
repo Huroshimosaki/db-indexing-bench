@@ -1,0 +1,15 @@
+{
+  "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "shared_buffers": "1GB",
+  "autovacuum": "off",
+  "work_mem": "4MB",
+  "effective_cache_size": "4GB",
+  "jit": "off",
+  "max_parallel_workers_per_gather": "2",
+  "random_page_cost": "4",
+  "python": "3.13.18",
+  "os": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "cpu_count": 4,
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "ram_gb": 15.7
+}

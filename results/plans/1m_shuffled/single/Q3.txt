@@ -1,0 +1,21 @@
+-- shop_1m_shuffled, config=single
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Gather Merge  (cost=17436.22..17635.26 rows=1706 width=27) (actual time=23.335..26.675 rows=2056 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=9191
+  ->  Sort  (cost=16436.19..16438.32 rows=853 width=27) (actual time=21.206..21.264 rows=685 loops=3)
+        Sort Key: created_at, id
+        Sort Method: quicksort  Memory: 73kB
+        Buffers: shared hit=9191
+        Worker 0:  Sort Method: quicksort  Memory: 61kB
+        Worker 1:  Sort Method: quicksort  Memory: 53kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..16394.67 rows=853 width=27) (actual time=0.037..20.946 rows=685 loops=3)
+              Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'pending'::text))
+              Rows Removed by Filter: 332648
+              Buffers: shared hit=9103
+Planning Time: 0.097 ms
+Execution Time: 26.787 ms

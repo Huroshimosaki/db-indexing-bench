@@ -1,0 +1,22 @@
+-- shop_1m_shuffled, config=btree_date
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'cancelled' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=10783.07..10786.03 rows=1182 width=27) (actual time=30.063..30.216 rows=1244 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 117kB
+  Buffers: shared hit=9114
+  ->  Bitmap Heap Scan on orders  (cost=884.73..10722.75 rows=1182 width=27) (actual time=3.998..29.308 rows=1244 loops=1)
+        Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Filter: ((status)::text = 'cancelled'::text)
+        Rows Removed by Filter: 39792
+        Heap Blocks: exact=8999
+        Buffers: shared hit=9114
+        ->  Bitmap Index Scan on orders_date_btree_idx  (cost=0.00..884.43 rows=42001 width=0) (actual time=2.411..2.412 rows=41036 loops=1)
+              Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=115
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.136 ms
+Execution Time: 30.346 ms

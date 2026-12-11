@@ -1,0 +1,25 @@
+-- shop_1m_ordered, config=all
+SELECT date_trunc('month', created_at) AS month, count(*) AS orders_cnt, sum(total) AS revenue
+FROM orders
+WHERE created_at >= DATE '2025-12-01' AND created_at < DATE '2026-12-01'
+GROUP BY 1 ORDER BY 1;
+
+GroupAggregate  (cost=74292.77..86811.84 rows=500087 width=48) (actual time=177.740..291.220 rows=12 loops=1)
+  Group Key: (date_trunc('month'::text, created_at))
+  Buffers: shared hit=4625, temp read=1544 written=1552
+  ->  Sort  (cost=74292.77..75547.21 rows=501776 width=15) (actual time=170.143..219.198 rows=499822 loops=1)
+        Sort Key: (date_trunc('month'::text, created_at))
+        Sort Method: external merge  Disk: 12352kB
+        Buffers: shared hit=4625, temp read=1544 written=1552
+        ->  Bitmap Heap Scan on orders  (cost=138.63..18204.40 rows=501776 width=15) (actual time=0.540..100.585 rows=499822 loops=1)
+              Recheck Cond: ((created_at >= '2025-12-01'::date) AND (created_at < '2026-12-01'::date))
+              Rows Removed by Index Recheck: 8051
+              Heap Blocks: lossy=4623
+              Buffers: shared hit=4625
+              ->  Bitmap Index Scan on orders_date_brin_idx  (cost=0.00..13.18 rows=513889 width=0) (actual time=0.062..0.063 rows=46230 loops=1)
+                    Index Cond: ((created_at >= '2025-12-01'::date) AND (created_at < '2026-12-01'::date))
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=5
+Planning Time: 0.154 ms
+Execution Time: 292.968 ms

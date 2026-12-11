@@ -1,0 +1,15 @@
+-- shop_100k_shuffled, config=single
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=2668.51..2669.00 rows=197 width=27) (actual time=4.115..4.137 rows=194 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 35kB
+  Buffers: shared hit=911
+  ->  Seq Scan on orders  (cost=0.00..2661.00 rows=197 width=27) (actual time=0.027..4.072 rows=194 loops=1)
+        Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'pending'::text))
+        Rows Removed by Filter: 99806
+        Buffers: shared hit=911
+Planning Time: 0.051 ms
+Execution Time: 4.156 ms

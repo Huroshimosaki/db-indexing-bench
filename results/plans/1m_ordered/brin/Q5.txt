@@ -1,0 +1,18 @@
+-- shop_1m_ordered, config=brin
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01';
+
+Aggregate  (cost=9955.24..9955.25 rows=1 width=40) (actual time=7.719..7.721 rows=1 loops=1)
+  Buffers: shared hit=401
+  ->  Bitmap Heap Scan on orders  (cost=22.34..9750.35 rows=40978 width=7) (actual time=0.166..3.641 rows=41036 loops=1)
+        Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Rows Removed by Index Recheck: 2754
+        Heap Blocks: lossy=399
+        Buffers: shared hit=401
+        ->  Bitmap Index Scan on orders_date_brin_idx  (cost=0.00..12.10 rows=41667 width=0) (actual time=0.016..0.017 rows=3990 loops=1)
+              Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.058 ms
+Execution Time: 7.741 ms

@@ -1,0 +1,44 @@
+-- shop_100k_ordered, config=base
+SELECT p.id, p.name, sum(oi.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE o.created_at >= DATE '2026-11-01' AND o.created_at < DATE '2026-12-01'
+GROUP BY p.id, p.name
+ORDER BY revenue DESC, p.id
+LIMIT 10;
+
+Limit  (cost=7934.36..7934.39 rows=10 width=51) (actual time=50.453..50.460 rows=10 loops=1)
+  Buffers: shared hit=2818
+  ->  Sort  (cost=7934.36..7946.86 rows=5000 width=51) (actual time=50.451..50.457 rows=10 loops=1)
+        Sort Key: (sum(((oi.quantity)::numeric * oi.unit_price))) DESC, p.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=2818
+        ->  HashAggregate  (cost=7763.81..7826.31 rows=5000 width=51) (actual time=48.657..49.677 rows=4343 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 2001kB
+              Buffers: shared hit=2818
+              ->  Hash Join  (cost=2624.74..7663.34 rows=10047 width=29) (actual time=39.229..43.926 rows=10232 loops=1)
+                    Hash Cond: (oi.product_id = p.id)
+                    Buffers: shared hit=2818
+                    ->  Hash Join  (cost=2461.24..7473.45 rows=10047 width=14) (actual time=38.251..40.782 rows=10232 loops=1)
+                          Hash Cond: (oi.order_id = o.id)
+                          Buffers: shared hit=2767
+                          ->  Seq Scan on order_items oi  (cost=0.00..4355.95 rows=249995 width=22) (actual time=0.003..15.242 rows=249995 loops=1)
+                                Buffers: shared hit=1856
+                          ->  Hash  (cost=2411.00..2411.00 rows=4019 width=8) (actual time=5.659..5.660 rows=4082 loops=1)
+                                Buckets: 4096  Batches: 1  Memory Usage: 192kB
+                                Buffers: shared hit=911
+                                ->  Seq Scan on orders o  (cost=0.00..2411.00 rows=4019 width=8) (actual time=4.963..5.291 rows=4082 loops=1)
+                                      Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+                                      Rows Removed by Filter: 95918
+                                      Buffers: shared hit=911
+                    ->  Hash  (cost=101.00..101.00 rows=5000 width=19) (actual time=0.970..0.971 rows=5000 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 317kB
+                          Buffers: shared hit=51
+                          ->  Seq Scan on products p  (cost=0.00..101.00 rows=5000 width=19) (actual time=0.006..0.400 rows=5000 loops=1)
+                                Buffers: shared hit=51
+Planning:
+  Buffers: shared hit=22
+Planning Time: 0.371 ms
+Execution Time: 50.508 ms

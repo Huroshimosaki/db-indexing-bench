@@ -1,0 +1,47 @@
+-- shop_100k_shuffled, config=btree_date
+SELECT p.id, p.name, sum(oi.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE o.created_at >= DATE '2026-11-01' AND o.created_at < DATE '2026-12-01'
+GROUP BY p.id, p.name
+ORDER BY revenue DESC, p.id
+LIMIT 10;
+
+Limit  (cost=6596.41..6596.43 rows=10 width=51) (actual time=43.208..43.217 rows=10 loops=1)
+  Buffers: shared hit=2822
+  ->  Sort  (cost=6596.41..6608.91 rows=5000 width=51) (actual time=43.207..43.213 rows=10 loops=1)
+        Sort Key: (sum(((oi.quantity)::numeric * oi.unit_price))) DESC, p.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=2822
+        ->  HashAggregate  (cost=6425.86..6488.36 rows=5000 width=51) (actual time=41.350..42.419 rows=4343 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 2001kB
+              Buffers: shared hit=2822
+              ->  Hash Join  (cost=1281.19..6320.96 rows=10490 width=29) (actual time=33.235..37.357 rows=10232 loops=1)
+                    Hash Cond: (oi.product_id = p.id)
+                    Buffers: shared hit=2822
+                    ->  Hash Join  (cost=1117.69..6129.90 rows=10490 width=14) (actual time=32.221..34.564 rows=10232 loops=1)
+                          Hash Cond: (oi.order_id = o.id)
+                          Buffers: shared hit=2771
+                          ->  Seq Scan on order_items oi  (cost=0.00..4355.95 rows=249995 width=22) (actual time=0.002..14.389 rows=249995 loops=1)
+                                Buffers: shared hit=1856
+                          ->  Hash  (cost=1065.24..1065.24 rows=4196 width=8) (actual time=1.985..1.987 rows=4082 loops=1)
+                                Buckets: 8192  Batches: 1  Memory Usage: 224kB
+                                Buffers: shared hit=915
+                                ->  Bitmap Heap Scan on orders o  (cost=91.30..1065.24 rows=4196 width=8) (actual time=0.307..1.637 rows=4082 loops=1)
+                                      Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+                                      Heap Blocks: exact=902
+                                      Buffers: shared hit=915
+                                      ->  Bitmap Index Scan on orders_date_btree_idx  (cost=0.00..90.25 rows=4196 width=0) (actual time=0.212..0.212 rows=4082 loops=1)
+                                            Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+                                            Buffers: shared hit=13
+                    ->  Hash  (cost=101.00..101.00 rows=5000 width=19) (actual time=1.007..1.008 rows=5000 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 317kB
+                          Buffers: shared hit=51
+                          ->  Seq Scan on products p  (cost=0.00..101.00 rows=5000 width=19) (actual time=0.004..0.414 rows=5000 loops=1)
+                                Buffers: shared hit=51
+Planning:
+  Buffers: shared hit=25
+Planning Time: 0.393 ms
+Execution Time: 43.270 ms

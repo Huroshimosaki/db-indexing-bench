@@ -1,0 +1,22 @@
+-- shop_1m_shuffled, config=btree_date
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=10839.55..10844.82 rows=2111 width=27) (actual time=15.840..15.984 rows=2056 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 210kB
+  Buffers: shared hit=9114
+  ->  Bitmap Heap Scan on orders  (cost=884.96..10722.98 rows=2111 width=27) (actual time=3.383..15.453 rows=2056 loops=1)
+        Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Filter: ((status)::text = 'pending'::text)
+        Rows Removed by Filter: 38980
+        Heap Blocks: exact=8999
+        Buffers: shared hit=9114
+        ->  Bitmap Index Scan on orders_date_btree_idx  (cost=0.00..884.43 rows=42001 width=0) (actual time=2.120..2.120 rows=41036 loops=1)
+              Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=115
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.118 ms
+Execution Time: 16.073 ms

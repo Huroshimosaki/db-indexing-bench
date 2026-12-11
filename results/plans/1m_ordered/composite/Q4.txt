@@ -1,0 +1,21 @@
+-- shop_1m_ordered, config=composite
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'cancelled' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Gather Merge  (cost=17417.83..17537.78 rows=1028 width=27) (actual time=22.747..25.544 rows=1244 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=9191
+  ->  Sort  (cost=16417.81..16419.10 rows=514 width=27) (actual time=20.417..20.437 rows=415 loops=3)
+        Sort Key: created_at, id
+        Sort Method: quicksort  Memory: 50kB
+        Buffers: shared hit=9191
+        Worker 0:  Sort Method: quicksort  Memory: 42kB
+        Worker 1:  Sort Method: quicksort  Memory: 51kB
+        ->  Parallel Seq Scan on orders  (cost=0.00..16394.67 rows=514 width=27) (actual time=19.151..20.310 rows=415 loops=3)
+              Filter: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'cancelled'::text))
+              Rows Removed by Filter: 332919
+              Buffers: shared hit=9103
+Planning Time: 0.166 ms
+Execution Time: 25.618 ms

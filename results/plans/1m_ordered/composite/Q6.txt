@@ -1,0 +1,18 @@
+-- shop_1m_ordered, config=composite
+SELECT count(*) AS orders_cnt, sum(total) AS revenue FROM orders
+WHERE created_at >= DATE '2026-11-23' AND created_at < DATE '2026-11-30';
+
+Finalize Aggregate  (cost=16371.78..16371.79 rows=1 width=40) (actual time=19.600..22.520 rows=1 loops=1)
+  Buffers: shared hit=9103
+  ->  Gather  (cost=16371.55..16371.76 rows=2 width=40) (actual time=19.504..22.510 rows=3 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=9103
+        ->  Partial Aggregate  (cost=15371.55..15371.56 rows=1 width=40) (actual time=17.245..17.245 rows=1 loops=3)
+              Buffers: shared hit=9103
+              ->  Parallel Seq Scan on orders  (cost=0.00..15353.00 rows=3710 width=7) (actual time=16.611..16.925 rows=3170 loops=3)
+                    Filter: ((created_at >= '2026-11-23'::date) AND (created_at < '2026-11-30'::date))
+                    Rows Removed by Filter: 330163
+                    Buffers: shared hit=9103
+Planning Time: 0.103 ms
+Execution Time: 22.549 ms

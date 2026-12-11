@@ -1,0 +1,57 @@
+-- shop_1m_shuffled, config=btree_date
+SELECT p.id, p.name, sum(oi.quantity * oi.unit_price) AS revenue
+FROM orders o
+JOIN order_items oi ON oi.order_id = o.id
+JOIN products p ON p.id = oi.product_id
+WHERE o.created_at >= DATE '2026-11-01' AND o.created_at < DATE '2026-12-01'
+GROUP BY p.id, p.name
+ORDER BY revenue DESC, p.id
+LIMIT 10;
+
+Limit  (cost=45085.29..45085.32 rows=10 width=51) (actual time=217.621..218.345 rows=10 loops=1)
+  Buffers: shared hit=27735
+  ->  Sort  (cost=45085.29..45097.79 rows=5000 width=51) (actual time=217.619..218.341 rows=10 loops=1)
+        Sort Key: (sum(((oi.quantity)::numeric * oi.unit_price))) DESC, p.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=27735
+        ->  Finalize HashAggregate  (cost=44914.74..44977.24 rows=5000 width=51) (actual time=214.301..216.723 rows=5000 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 2769kB
+              Buffers: shared hit=27735
+              ->  Gather  (cost=43777.24..44839.74 rows=10000 width=51) (actual time=200.395..204.807 rows=14968 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=27735
+                    ->  Partial HashAggregate  (cost=42777.24..42839.74 rows=5000 width=51) (actual time=197.818..199.812 rows=4989 loops=3)
+                          Group Key: p.id
+                          Batches: 1  Memory Usage: 2257kB
+                          Buffers: shared hit=27735
+                          Worker 0:  Batches: 1  Memory Usage: 2257kB
+                          Worker 1:  Batches: 1  Memory Usage: 2257kB
+                          ->  Hash Join  (cost=10642.69..42339.76 rows=43748 width=29) (actual time=163.392..181.844 rows=34271 loops=3)
+                                Hash Cond: (oi.product_id = p.id)
+                                Buffers: shared hit=27735
+                                ->  Parallel Hash Join  (cost=10479.19..42061.32 rows=43748 width=14) (actual time=162.112..173.220 rows=34271 loops=3)
+                                      Hash Cond: (oi.order_id = o.id)
+                                      Buffers: shared hit=27576
+                                      ->  Parallel Seq Scan on order_items oi  (cost=0.00..28847.94 rows=1041594 width=22) (actual time=0.010..57.936 rows=833275 loops=3)
+                                            Buffers: shared hit=18432
+                                      ->  Parallel Hash  (cost=10260.44..10260.44 rows=17500 width=8) (actual time=18.781..18.785 rows=13679 loops=3)
+                                            Buckets: 65536  Batches: 1  Memory Usage: 2176kB
+                                            Buffers: shared hit=9114
+                                            ->  Parallel Bitmap Heap Scan on orders o  (cost=894.94..10260.44 rows=17500 width=8) (actual time=1.729..15.221 rows=13679 loops=3)
+                                                  Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+                                                  Heap Blocks: exact=3714
+                                                  Buffers: shared hit=9114
+                                                  ->  Bitmap Index Scan on orders_date_btree_idx  (cost=0.00..884.43 rows=42001 width=0) (actual time=2.849..2.850 rows=41036 loops=1)
+                                                        Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+                                                        Buffers: shared hit=115
+                                ->  Hash  (cost=101.00..101.00 rows=5000 width=19) (actual time=1.245..1.246 rows=5000 loops=3)
+                                      Buckets: 8192  Batches: 1  Memory Usage: 317kB
+                                      Buffers: shared hit=153
+                                      ->  Seq Scan on products p  (cost=0.00..101.00 rows=5000 width=19) (actual time=0.008..0.513 rows=5000 loops=3)
+                                            Buffers: shared hit=153
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.376 ms
+Execution Time: 218.434 ms

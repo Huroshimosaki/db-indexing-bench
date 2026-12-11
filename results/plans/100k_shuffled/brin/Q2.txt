@@ -1,0 +1,17 @@
+-- shop_100k_shuffled, config=brin
+SELECT id, created_at, status, total FROM orders
+WHERE customer_id = 42 AND created_at >= DATE '2026-01-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=2661.06..2661.07 rows=5 width=32) (actual time=5.021..5.022 rows=2 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=911
+  ->  Seq Scan on orders  (cost=0.00..2661.00 rows=5 width=32) (actual time=3.077..5.012 rows=2 loops=1)
+        Filter: ((created_at >= '2026-01-01'::date) AND (created_at < '2026-12-01'::date) AND (customer_id = 42))
+        Rows Removed by Filter: 99998
+        Buffers: shared hit=911
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.060 ms
+Execution Time: 5.034 ms

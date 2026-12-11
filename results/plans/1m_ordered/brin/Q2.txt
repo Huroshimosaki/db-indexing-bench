@@ -1,0 +1,29 @@
+-- shop_1m_ordered, config=brin
+SELECT id, created_at, status, total FROM orders
+WHERE customer_id = 42 AND created_at >= DATE '2026-01-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Gather Merge  (cost=13559.41..13559.88 rows=4 width=32) (actual time=19.601..22.387 rows=2 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=4271
+  ->  Sort  (cost=12559.38..12559.39 rows=2 width=32) (actual time=17.456..17.457 rows=1 loops=3)
+        Sort Key: created_at, id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=4271
+        Worker 0:  Sort Method: quicksort  Memory: 25kB
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Parallel Bitmap Heap Scan on orders  (cost=13.09..12559.37 rows=2 width=32) (actual time=9.275..17.419 rows=1 loops=3)
+              Recheck Cond: ((created_at >= '2026-01-01'::date) AND (created_at < '2026-12-01'::date))
+              Rows Removed by Index Recheck: 2788
+              Filter: (customer_id = 42)
+              Rows Removed by Filter: 152441
+              Heap Blocks: lossy=1418
+              Buffers: shared hit=4241
+              ->  Bitmap Index Scan on orders_date_brin_idx  (cost=0.00..13.09 rows=472222 width=0) (actual time=0.291..0.291 rows=42390 loops=1)
+                    Index Cond: ((created_at >= '2026-01-01'::date) AND (created_at < '2026-12-01'::date))
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.138 ms
+Execution Time: 22.417 ms

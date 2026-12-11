@@ -1,0 +1,18 @@
+-- shop_100k_shuffled, config=partial
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=501.58..502.08 rows=202 width=27) (actual time=0.252..0.260 rows=194 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 35kB
+  Buffers: shared hit=177
+  ->  Bitmap Heap Scan on orders  (cost=6.35..493.84 rows=202 width=27) (actual time=0.042..0.216 rows=194 loops=1)
+        Recheck Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date) AND ((status)::text = 'pending'::text))
+        Heap Blocks: exact=175
+        Buffers: shared hit=177
+        ->  Bitmap Index Scan on orders_pending_idx  (cost=0.00..6.30 rows=202 width=0) (actual time=0.021..0.021 rows=194 loops=1)
+              Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=2
+Planning Time: 0.070 ms
+Execution Time: 0.282 ms

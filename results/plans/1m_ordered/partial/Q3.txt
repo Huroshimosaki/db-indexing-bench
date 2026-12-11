@@ -1,0 +1,15 @@
+-- shop_1m_ordered, config=partial
+SELECT id, customer_id, created_at, total FROM orders
+WHERE status = 'pending' AND created_at >= DATE '2026-11-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Incremental Sort  (cost=0.34..189.12 rows=2182 width=27) (actual time=0.080..1.207 rows=2056 loops=1)
+  Sort Key: created_at, id
+  Presorted Key: created_at
+  Full-sort Groups: 65  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+  Buffers: shared hit=381
+  ->  Index Scan using orders_pending_idx on orders  (cost=0.29..90.93 rows=2182 width=27) (actual time=0.020..0.780 rows=2056 loops=1)
+        Index Cond: ((created_at >= '2026-11-01'::date) AND (created_at < '2026-12-01'::date))
+        Buffers: shared hit=381
+Planning Time: 0.116 ms
+Execution Time: 1.313 ms

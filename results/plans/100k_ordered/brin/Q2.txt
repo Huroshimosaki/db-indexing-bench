@@ -1,0 +1,23 @@
+-- shop_100k_ordered, config=brin
+SELECT id, created_at, status, total FROM orders
+WHERE customer_id = 42 AND created_at >= DATE '2026-01-01' AND created_at < DATE '2026-12-01'
+ORDER BY created_at, id;
+
+Sort  (cost=1798.19..1798.20 rows=5 width=32) (actual time=3.596..3.598 rows=2 loops=1)
+  Sort Key: created_at, id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=529
+  ->  Bitmap Heap Scan on orders  (cost=12.13..1798.13 rows=5 width=32) (actual time=1.950..3.590 rows=2 loops=1)
+        Recheck Cond: ((created_at >= '2026-01-01'::date) AND (created_at < '2026-12-01'::date))
+        Rows Removed by Index Recheck: 11932
+        Filter: (customer_id = 42)
+        Rows Removed by Filter: 45905
+        Heap Blocks: lossy=527
+        Buffers: shared hit=529
+        ->  Bitmap Index Scan on orders_date_brin_idx  (cost=0.00..12.13 rows=50000 width=0) (actual time=0.012..0.013 rows=5270 loops=1)
+              Index Cond: ((created_at >= '2026-01-01'::date) AND (created_at < '2026-12-01'::date))
+              Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.063 ms
+Execution Time: 3.614 ms
